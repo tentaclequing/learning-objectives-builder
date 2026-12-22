@@ -2,12 +2,16 @@
 <html lang="en" data-theme-key="learning-objectives-builder.theme">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A free tool that walks you through writing a clear learning objective and a way to test it. Works offline. No account, no AI inside.">
 <title>Learning Objectives Builder</title>
 <link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="canonical" href="https://gianna-brachetti.com/tools/learning-objectives/">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
 </head>
@@ -15,10 +19,13 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="#home">Learning Objectives Builder</a><nav aria-label="Site"><a href="#home">All objectives</a><a href="evidence.html">Evidence and limits</a></nav><button type="button" id="theme" class="theme" hidden data-to-dark="Switch to dark mode" data-to-light="Switch to light mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></button></header>
 <main id="main" tabindex="-1"><noscript><p>This tool runs in your browser and needs JavaScript. Nothing you write leaves your device.</p></noscript></main>
+<footer class="foot"><p><a href="https://github.com/tentaclequing/learning-objectives-builder">Code, download and agent skill on GitHub</a></p><p><a href="https://github.com/tentaclequing/learning-objectives-builder/issues">Report a problem or suggest something</a></p><p>Made by <a href="https://gianna-brachetti.com/">Gianna Brachetti</a></p><button type="button" id="install" class="btn" hidden>Install as an app</button></footer>
+<p id="update" class="update" role="status" hidden>A new version is ready. You will get it the next time you open or reload this page.</p>
 <p id="status" class="status" role="status"></p>
 <script src="skills/learning-objectives/assets/rules.js"></script>
 <script src="skills/learning-objectives/assets/engine.js"></script>
 <script src="strings.en.js"></script>
 <script src="app.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 A tool that walks you through writing a clear learning objective, along with a way to test it. For teachers, trainers and speakers, on any subject.
 
-- Works offline. No account, tracking or AI inside.
+- Works offline and can be installed. No account, tracking or AI inside.
 - Every objective gets a test, for learners and for teachers.
 - Type any verb or pick from the suggestions. Vague ones are flagged.
 - Light and dark mode, and a progress bar.
@@ -11,9 +11,17 @@ A tool that walks you through writing a clear learning objective, along with a w
 
 ## Use the app
 
-Download this repository, unpack it and open `index.html`.
+**Online:** https://gianna-brachetti.com/tools/learning-objectives/
 
-What you write is stored in your browser and is not sent anywhere. If you use a copy hosted on GitHub Pages, GitHub logs visitors' IP addresses.
+You can install the online version like an app. It then also works offline.
+
+- Android: open it in Chrome and choose "Install app" or "Add to Home screen" in the menu.
+- iPhone and iPad: open it in Safari, tap Share, then "Add to Home Screen".
+- Computer: use the install option in Chrome or Edge.
+
+**Downloaded:** download this repository, unpack it and open `index.html`.
+
+What you write is stored in your browser and is not sent anywhere. To move it to another device, choose "Save to a file". The online version is hosted on GitHub Pages, where GitHub logs visitors' IP addresses.
 
 ## Use it with an AI agent
 

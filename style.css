@@ -123,6 +123,9 @@ mark.p-learners, mark.p-help { background: #e2e2e2; }
 dt { font-size: .925rem; font-weight: 700; color: var(--grey); }
 dl > div + div { margin-top: .7rem; }
 .status:not(:empty) { position: fixed; bottom: 1rem; left: 1rem; background: var(--ink); color: var(--surface); border-left: 10px solid var(--pink); padding: .7rem 1.1rem; max-width: calc(100vw - 2rem); }
+.foot { border-top: var(--line); display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: center; padding: 1.25rem clamp(1rem, 4vw, 3rem) 2rem; }
+.foot a { display: inline-block; padding: .35rem 0; }
+.update { background: var(--lime); color: var(--black); font-weight: 700; padding: .8rem clamp(1rem, 4vw, 3rem); }
 .prose { max-width: 46rem; }
 .prose h2 { margin-top: 2.5rem; }
 .prose p, .prose li { overflow-wrap: anywhere; }
@@ -139,7 +142,7 @@ dl > div + div { margin-top: .7rem; }
 @media (forced-colors: active) { .choice:has(input:checked), .verb[aria-pressed=true] { outline: 2px solid Highlight; } }
 @media print {
   body { background: #fff; font-size: 11pt; }
-  .top, .steps, .btn, .tools, .status, .skip, .open, .finding a { display: none; }
+  .top, .foot, .update, .steps, .btn, .tools, .status, .skip, .open, .finding a { display: none; }
   .card, .card.dark, .card.lime { background: #fff; color: #000; border: 1px solid #000; break-inside: avoid; }
   .card.dark dt { color: #000; }
   .grid { columns: auto; }
