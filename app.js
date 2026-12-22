@@ -241,7 +241,7 @@
     function item(x) {
       if (x.type === "do") { return el("div", { "class": "act" }, el("p", { "class": "do", text: x.tag }), el("p", { "class": "big", text: x.main }), x.more.map(function (m) { return el("p", { text: m }); })); }
       if (x.type === "fold") { return fold(x.title, [x.rows.length ? rows(x.rows) : null, x.text ? el("p", { text: x.text }) : null]); }
-      return x.type === "rows" ? rows(x.rows) : el("p", { text: x.text });
+      return x.type === "rows" ? [x.title ? el("h3", { text: x.title }) : null, rows(x.rows)] : el("p", { text: x.text });
     }
     var todo = empties.map(function (e) { return el("li", {}, U.emptyParts[e.id] + " ", el("a", { href: to(e.fields[0]) }, U.fillIn, el("span", { "class": "hidden", text: ": " + U.emptyParts[e.id] }))); }).concat(fixes.map(entry));
     /* Finished: the objective as a poster. Unfinished: its gaps are links to the questions. */

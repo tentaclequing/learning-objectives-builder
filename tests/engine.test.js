@@ -73,6 +73,11 @@ test("nothing people wrote gets lost in the plan", () => {
     }
   }
 });
+test("managers are asked for a decision, not tested", () => {
+  const ask = (x) => E.management(E.normalise({ ...good, ...mgmt, ...x }), R).ask;
+  assert.equal(ask({}), "Ask the head of operations to decide by 30 June 2027 whether to fund yearly refreshers.");
+  assert.equal(ask({ mDate: "", mAction: "whether to fund yearly refreshers" }), "Ask the head of operations to decide whether to fund yearly refreshers.");
+});
 test("suggestions", () => {
   assert.ok(E.suggest("analyz", "", R).includes("analyse"));
   assert.equal(E.suggest("", "judge", R)[0], "evaluate");

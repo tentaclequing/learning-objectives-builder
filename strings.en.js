@@ -4,7 +4,7 @@ var LO_STRINGS = {
     { id: "modes", short: "Options", title: "Do you want extra planning help?", lead: "Each one adds a few questions, and you can skip both. You can switch them on or off at any time.",
       fields: [
         { id: "adhd", type: "flag", label: "ADHD-aware planning", hint: "Adds questions that make steps, time and feedback easier to see and act on. They draw on ADHD research and what adults with ADHD report. No guarantee, and no substitute for asking your audience." },
-        { id: "management", type: "flag", label: "Managers will be there too", hint: "Adds a second, linked objective for the people who decide: what is at stake, what it costs, and what you need from them." }
+        { id: "management", type: "flag", label: "Managers will be there too", hint: "Adds a part for the people who decide: what is at stake, what it costs, and what you need from them." }
       ] },
     { id: "who", short: "Audience", title: "Who is your audience?", lead: "Describe one group. What they already know decides how much support they need. If managers will be there too, leave them out here. They have their own option.",
       fields: [
@@ -55,7 +55,7 @@ var LO_STRINGS = {
         { id: "wayBack", type: "text", label: "How can someone rejoin after losing the thread?", hint: "Example: each step has a photo on the wall; the current one is marked" },
         { id: "extras", type: "text", label: "What could distract them, and can be left out?", optional: true, hint: "Stories, images or effects that do not help with the objective. Example: the history of the bicycle" }
       ] },
-    { id: "m1", short: "Decision", mode: "management", title: "What do you need management to decide?", lead: "This becomes a second objective, written for the people who decide.",
+    { id: "m1", short: "Decision", mode: "management", title: "What do you need management to decide?", lead: "This becomes the moment in your plan when you ask for a decision.",
       fields: [
         { id: "mRole", type: "text", label: "Who decides?", hint: "Name a role. Example: the head of facilities" },
         { id: "mAction", type: "text", label: "What should they decide on?", hint: "This completes “decide whether to …”. Example: offer the repair workshop twice a year" },

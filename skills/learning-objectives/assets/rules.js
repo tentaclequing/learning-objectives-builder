@@ -159,9 +159,8 @@ var LO_RULES = {
   text: {
     given: "Given", can: "can", enough: "well enough that", withHelp: "with", withoutHelp: "without help", they: "they", you: "you",
     question: "Could you {task}?", questionGiven: "Given {situation}, could you {task}?",
-    managementObjective: "By {date}, {role} can decide whether to {action}.",
-    managementTest: "No slides. Ask: “In your own words, what is at stake, what are you deciding, what does it cost, who owns it, and how will we know it worked?”",
-    managementPass: "Give one point for each of the five answers. Saying no is fine, as long as they can explain why.",
+    managementAsk: "Ask {role} to decide whether to {action}.", managementAskBy: "Ask {role} to decide by {date} whether to {action}.",
+    managementTip: "Explain the basics without waiting for questions. Some people won’t ask in front of others.",
     oneResult: "If it goes wrong once, that can just be a bad day. Let them try again.",
     twoCases: "Use two different examples, because one success can be luck."
   },
@@ -175,7 +174,7 @@ var LO_RULES = {
     alone: "They try it alone", now: "Now, given {situation}: {task}.", compare: "Compare what you did with the standard: {text}.",
     scoring: "How to score it", how: "How they show it", score: "Scoring", notCount: "Does not count", why: "Why this standard",
     again: "Check again", still: "Can they still do it?", another: "Use another example they have not practised with.", more: "They need more practice if {text}.",
-    askManagers: "Ask managers", know: "What they need to know",
+    askManagers: "Ask for a decision", know: "Tell them before you ask",
     title: "Learning objective", unfinished: "(unfinished)", empty: "(not filled in yet)", adhd: "ADHD-aware planning", management: "For managers"
   }
 };

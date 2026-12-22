@@ -145,6 +145,7 @@ dl > div + div { margin-top: .7rem; }
 .fold > * + * { margin-top: .7rem; }
 .boss { background: #000; color: #fff; border: 3px solid var(--ink); padding: 1.25rem 1.5rem; }
 .boss > * + * { margin-top: .8rem; }
+.boss h3 { font-size: 1.05rem; margin-top: 1.4rem; }
 .boss .act { background: none; padding: 0; border: 0; }
 .boss .do { background: var(--green); }
 .boss dt { color: var(--green); }

@@ -102,8 +102,7 @@ var LO_ENGINE = (function () {
   function management(o, R) {
     if (!o.management || !clean(o.mRole) || !clean(o.mAction)) { return null; }
     var by = date(o.mDate, R);
-    var text = fill(R.text.managementObjective, { date: by || "(date)", role: clean(o.mRole), action: clean(o.mAction).replace(/^(to|whether to)\s+/i, "") });
-    return { objective: text, test: R.text.managementTest, pass: R.text.managementPass };
+    return { ask: fill(by ? R.text.managementAskBy : R.text.managementAsk, { date: by, role: clean(o.mRole), action: clean(o.mAction).replace(/^(to|whether to)\s+/i, "") }) };
   }
 
   function check(o, R) {
@@ -213,7 +212,9 @@ var LO_ENGINE = (function () {
       o.adhd ? rows([[P.feedback, early ? "" : o.feedback], [P.visible, o.visible], [P.wayBack, o.wayBack], [P.extras, o.extras]]) : null]);
     stop("tryIt", tries ? [
       act(P.alone, fill(P.now, { situation: fresh, task: full }), [put("compare", o.criterion), o.twoCases ? R.text.twoCases : "", later ? "" : put("more", o.failure)]), scoring] : []);
-    stop("managers", m ? [act(P.askManagers, m.objective, [m.test]), { type: "fold", title: P.know, rows: (rows(managementRows(o, R)) || { rows: [] }).rows, text: m.pass }] : []);
+    var facts = m ? rows(managementRows(o, R)) : null;
+    if (facts) { facts.title = P.know; }
+    stop("managers", m ? [act(P.askManagers, m.ask), facts, { type: "text", text: R.text.managementTip }] : []);
     stop("later", later ? [act(P.again + " " + d.label.charAt(0).toLowerCase() + d.label.slice(1), P.still, [P.another, put("more", o.failure)]), tries ? null : scoring, { type: "text", text: R.text.oneResult }] : []);
     return stops;
   }
@@ -236,7 +237,7 @@ var LO_ENGINE = (function () {
       L.push("", (md ? "## " : "") + (i + 1) + ". " + s.title, ""); if (!md) { L.pop(); }
       s.items.forEach(function (x) {
         if (x.type === "do") { line(strong(x.tag + ":") + " " + x.main); x.more.forEach(line); }
-        else { (x.rows || []).forEach(row); if (x.text) { line(x.text); } }
+        else { if (x.title && x.type === "rows") { line(x.title + ":"); } (x.rows || []).forEach(row); if (x.text) { line(x.text); } }
       });
     });
     emptyParts(o).forEach(function (e) { L.push("", strong(R.plan[e.id] + ":") + " " + P.empty); });
@@ -249,7 +250,7 @@ var LO_ENGINE = (function () {
     return [["Goal at stake", o.mGoal], ["If nobody acts", o.mInaction],
       ["Likelihood", clean(o.mLikelihood) + (clean(o.mLikelihood) && sure ? " (confidence: " + sure + ")" : "")],
       ["Cost of acting", clean(o.mCost) + (clean(o.mCost) && basis && o.mBasis !== "none" ? " (" + basis + ")" : "")],
-      ["Source", o.mSource], ["Owner", o.mOwner], ["Measure", o.mMeasure], ["Review", date(o.mReview, R)]]
+      ["Source", o.mSource], ["Who follows up", o.mOwner], ["How you’ll know it worked", o.mMeasure], ["Review", date(o.mReview, R)]]
       .filter(function (r) { return clean(r[1]); });
   }
 
