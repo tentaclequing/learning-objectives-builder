@@ -14,7 +14,8 @@ if (fs.existsSync(target)) {
   if (fs.readdirSync(target).length && !fs.existsSync(path.join(target, "manifest.webmanifest"))) { stop("The target holds something else. Nothing was changed."); }
   fs.rmSync(target, { recursive: true });
 }
-const all = [...files, "sw.js", "LICENSE", "fonts/OFL.txt"];
+/* share.png is the preview image for shared links. The app itself does not need it offline. */
+const all = [...files, "sw.js", "share.png", "LICENSE", "fonts/OFL.txt"];
 for (const f of all) {
   fs.mkdirSync(path.dirname(path.join(target, f)), { recursive: true });
   fs.copyFileSync(path.join(root, f), path.join(target, f));

@@ -11,3 +11,12 @@ test("every local file used by the pages is available offline", () => {
   const m = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
   for (const i of m.icons) { assert.ok(files.includes(i.src), i.src); }
 });
+test("the preview image for shared links exists and has the stated size", () => {
+  const png = fs.readFileSync(path.join(root, "share.png"));
+  for (const page of ["index.html", "evidence.html"]) {
+    const html = fs.readFileSync(path.join(root, page), "utf8"), get = (k) => html.match(new RegExp(`property="og:image${k}" content="([^"]+)"`))[1];
+    assert.equal(path.basename(get("")), "share.png");
+    assert.equal(png.readUInt32BE(16), Number(get(":width")));
+    assert.equal(png.readUInt32BE(20), Number(get(":height")));
+  }
+});
