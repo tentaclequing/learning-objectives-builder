@@ -78,6 +78,31 @@ test("managers are asked for a decision, not tested", () => {
   assert.equal(ask({}), "Ask the head of operations to decide by 30 June 2027 whether to fund yearly refreshers.");
   assert.equal(ask({ mDate: "", mAction: "whether to fund yearly refreshers" }), "Ask the head of operations to decide whether to fund yearly refreshers.");
 });
+const second = { kind: "perform", verb: "find", what: "the cause of a puncture", situation: "a tyre that keeps going flat", help: "using a bowl of water", criterion: "the cause is found within 10 minutes", why: "they leave for work", testKind: "task", newCase: "a tyre with a hidden thorn", failure: "the thorn is still in", notCount: ["helped"], firstStep: "pump it up", earlyCheck: "after the first bubbles", feedback: "bubbles rise" };
+test("several objectives share the audience and the frame of the talk", () => {
+  const o = E.normalise({ ...good, ...mgmt, more: [{ ...second, learners: "someone else", delay: "now", mRole: "x" }, second, second] });
+  assert.equal(o.more.length, 2); assert.equal(o.more[0].learners, undefined); assert.equal(E.goal(o, 1).learners, good.learners); assert.equal(E.goal(o, 1).delay, "week");
+  assert.deepEqual(E.plan(o, R).map((s) => s.id), ["open", "goal", "goal", "goal", "managers", "later"]);
+  assert.deepEqual(E.check(o, R), []);
+  assert.deepEqual(E.check(E.normalise({ ...good, more: [{ verb: "know" }] }), R).filter((f) => f.id === "vagueVerb").map((f) => f.goal), [1]);
+  assert.ok(!E.check(E.normalise({ ...good, delay: "", learners: "", more: [second] }), R).some((f) => f.goal && ["delay", "learners"].includes(f.field)));
+});
+test("moving and removing objectives keeps what they share", () => {
+  const o = E.normalise({ ...good, ...mgmt, more: [second] });
+  E.moveUp(o, 1); assert.equal(o.verb, "find"); assert.equal(o.more[0].verb, "repair"); assert.equal(o.learners, good.learners); assert.equal(o.mRole, mgmt.mRole);
+  E.removeGoal(o, 0); assert.equal(o.verb, "repair"); assert.deepEqual(o.more, []); assert.equal(o.leftOut, good.leftOut);
+  assert.deepEqual(E.normalise(JSON.parse(JSON.stringify(E.normalise({ ...good, more: [second] })))), E.normalise({ ...good, more: [second] }));
+});
+test("nothing gets lost with several objectives", () => {
+  for (const x of [{}, { delay: "now" }, { delay: "" }, { more: [{ ...second, newCase: "" }] }]) {
+    const o = E.normalise({ ...good, ...mgmt, adhd: true, visible: "the goal", wayBack: "photos", extras: "history", firstStep: "chalk", more: [second], ...x });
+    for (const text of [E.markdown(o, R), E.outline(o, R)]) {
+      for (const v of [...Object.values(second).filter((v) => typeof v === "string" && !["perform", "task"].includes(v) && (v !== second.newCase || o.more[0].newCase)), good.what, good.criterion, good.failure, good.leftOut, "the goal", "photos", "history", "chalk", mgmt.mAction])
+        assert.ok(text.toLowerCase().includes(v.toLowerCase()), v + " " + JSON.stringify(x));
+      assert.ok(!/undefined|\{\w+\}/.test(text));
+    }
+  }
+});
 test("suggestions", () => {
   assert.ok(E.suggest("analyz", "", R).includes("analyse"));
   assert.equal(E.suggest("", "judge", R)[0], "evaluate");

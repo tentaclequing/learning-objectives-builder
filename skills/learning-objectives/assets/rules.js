@@ -175,6 +175,8 @@ var LO_RULES = {
     scoring: "How to score it", how: "How they show it", score: "Scoring", notCount: "Does not count", why: "Why this standard",
     again: "Check again", still: "Can they still do it?", another: "Use another example they have not practised with.", more: "They need more practice if {text}.",
     askManagers: "Ask for a decision", know: "Tell them before you ask",
+    sureAll: "How sure are you, from 0 to 10, that you can do each of these? Write it down.", stillAll: "Can they still do all of it?", others: "Use examples they have not practised with.",
+    moreTitle: "They need more practice if", objective: "Objective {n}", unnamed: "Not named yet", titles: "Learning objectives",
     title: "Learning objective", unfinished: "(unfinished)", empty: "(not filled in yet)", adhd: "ADHD-aware planning", management: "For managers"
   }
 };

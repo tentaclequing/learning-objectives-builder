@@ -19,7 +19,7 @@ list.forEach((item) => {
   const found = E.check(o, R);
   broken = broken || found.some((f) => f.level === "fix");
   console.log("FINDINGS");
-  console.log(found.length ? found.map((f) => `- [${f.level}] ${f.field}: ${f.message}`).join("\n") : "- none");
+  console.log(found.length ? found.map((f) => `- [${f.level}] ${o.more.length ? "objective " + (f.goal + 1) + ", " : ""}${f.field}: ${f.message}`).join("\n") : "- none");
   console.log("\n" + E.markdown(o, R));
 });
 process.exit(broken ? 1 : 0);

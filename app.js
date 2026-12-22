@@ -97,7 +97,7 @@
     var file = el("input", { type: "file", id: "file", accept: ".json,application/json", "class": "hidden", on: { change: function () { openFile(file.files[0]); file.value = ""; } } });
     var list = store.objectives.map(function (o) {
       var name = E.objective(o, R) || U.unfinished;
-      return el("li", { "class": "item" }, el("p", { text: name }), el("div", { "class": "row" },
+      return el("li", { "class": "item" }, E.goals(o).map(function (g) { return el("p", { text: E.objective(g, R) || U.unfinished }); }), el("div", { "class": "row" },
         el("a", { "class": "btn", href: "#edit/" + o.id + "/who" }, U.edit, el("span", { "class": "hidden", text: ": " + name })),
         el("a", { "class": "btn", href: "#result/" + o.id }, U.result, el("span", { "class": "hidden", text: ": " + name })),
         button(U.duplicate, function () { create(o); home(true); }, "btn quiet", name),
@@ -137,14 +137,25 @@
     return el("li", { "class": "finding " + f.level }, el("strong", { "class": "tag", text: U[f.level] }), el("span", { text: f.message }), link || null);
   }
 
-  function edit(o, stepId, focus) {
-    var steps = stepsFor(o), at = Math.max(0, steps.map(function (s) { return s.id; }).indexOf(stepId)), step = steps[at];
-    visited[o.id] = visited[o.id] || {};
+  /* The first objective has all steps. The others skip what belongs to the whole plan. */
+  function goalSteps(o, i) {
+    if (!i) { return stepsFor(o); }
+    return stepsFor(o).map(function (s) {
+      var c = {}; Object.keys(s).forEach(function (k) { c[k] = s[k]; });
+      c.fields = s.fields.filter(function (f) { return E.GOAL.indexOf(f.id) > -1; }); c.less = c.fields.length < s.fields.length; return c;
+    }).filter(function (s) { return s.fields.length; });
+  }
+  function editLink(o, step, i) { return "edit/" + o.id + "/" + step + (i ? "/" + i : ""); }
+
+  function edit(plan, stepId, focus, goal) {
+    var own = goal ? plan.more[goal - 1] : null, o = goal ? E.goal(plan, goal) : plan, seen = plan.id + (goal ? "-" + goal : "");
+    var steps = goalSteps(plan, goal), at = Math.max(0, steps.map(function (s) { return s.id; }).indexOf(stepId)), step = steps[at];
+    visited[seen] = visited[seen] || {};
     var preview = el("p", { "class": "sentence" }), notes = el("ul", { "class": "findings" }), notesBox = el("div", { "aria-live": "polite" }, notes), timer;
 
     var bar = el("progress", { id: "progress", max: "1", value: 0 }), barText = el("label", { "for": "progress" });
     function refresh() {
-      var all = [].concat.apply([], stepsFor(o).map(counted)), n = all.filter(function (f) { return answered(o, f); }).length;
+      var all = [].concat.apply([], goalSteps(plan, goal).map(counted)), n = all.filter(function (f) { return answered(o, f); }).length;
       bar.max = all.length; bar.value = n; barText.textContent = fill(U.progress, { done: n, total: all.length });
       steps.forEach(function (s, i) {
         var a = nav.querySelectorAll("a")[i], done = stepDone(o, s);
@@ -164,27 +175,29 @@
     function review() {
       var ids = step.fields.map(function (f) { return f.id; });
       notes.textContent = "";
-      E.check(o, R).filter(function (f) { return ids.indexOf(f.field) > -1 && (!f.missing || visited[o.id][step.id]); }).forEach(function (f) { add(notes, finding(f)); });
+      E.check(o, R).filter(function (f) { return !f.goal && ids.indexOf(f.field) > -1 && (!f.missing || visited[seen][step.id]); }).forEach(function (f) { add(notes, finding(f)); });
     }
-    function changed() { dirty = true; refresh(); clearTimeout(timer); timer = setTimeout(function () { save(); review(); }, 500); }
-    function leave(target) { clearTimeout(timer); visited[o.id][step.id] = true; save(); location.hash = target; }
+    function changed() { dirty = true; if (own) { E.GOAL.forEach(function (f) { own[f] = o[f]; }); } refresh(); clearTimeout(timer); timer = setTimeout(function () { save(); review(); }, 500); }
+    function leave(target) { clearTimeout(timer); visited[seen][step.id] = true; save(); location.hash = target; }
 
     var nav = el("nav", { "aria-label": U.steps, "class": "steps" }, el("ol", {}, steps.map(function (s, i) {
-      return el("li", {}, el("a", { href: "#edit/" + o.id + "/" + s.id, "aria-current": i === at ? "step" : null, "class": s.mode ? "extra" : null }, el("span", { "class": "n", text: String(i + 1) }), el("span", { "class": "name", text: s.short }), el("span", { "class": "hidden state" })));
+      return el("li", {}, el("a", { href: "#" + editLink(plan, s.id, goal), "aria-current": i === at ? "step" : null, "class": s.mode ? "extra" : null }, el("span", { "class": "n", text: String(i + 1) }), el("span", { "class": "name", text: s.short }), el("span", { "class": "hidden state" })));
     })));
     var last = at === steps.length - 1;
     show(step.title, [
+      goal ? el("div", { "class": "same" }, el("p", {}, el("strong", { text: U.audience + ": " }), E.clean(plan.learners)), el("p", { "class": "note", text: U.sameAudience })) : null,
       el("div", {}, el("div", { "class": "progress" }, barText, bar, el("span", { "class": "note", text: U.progressNote })), nav),
       el("form", { "class": "card", novalidate: true, on: { submit: function (e) { e.preventDefault(); next(); } } },
-        el("p", { "class": "kicker", text: fill(U.step, { n: at + 1, total: steps.length }) }),
+        el("p", { "class": "kicker", text: fill(goal || plan.more.length ? U.goalStep : U.step, { g: goal + 1, n: at + 1, total: steps.length }) }),
         el("h1", { "class": "small", text: step.title }), step.lead ? el("p", { "class": "lead", text: step.lead }) : null,
         step.fields.map(function (f) { return field(o, f, changed); }),
+        step.less ? el("p", { "class": "note", text: U.laterOnce }) : null,
         notesBox,
-        el("div", { "class": "row ends" }, at ? button(U.back, function () { leave("edit/" + o.id + "/" + steps[at - 1].id); }) : el("a", { "class": "btn", href: "#home", text: U.home }),
+        el("div", { "class": "row ends" }, at ? button(U.back, function () { leave(editLink(plan, steps[at - 1].id, goal)); }) : goal ? button(U.toPlan, function () { leave("result/" + plan.id); }) : el("a", { "class": "btn", href: "#home", text: U.home }),
           el("button", { type: "submit", "class": "btn main", text: last ? U.finish : U.next }))),
       el("section", { "class": "preview", "aria-label": U.soFar }, el("h2", { "class": "kicker", text: U.soFar }), preview, el("p", { id: "saved", "class": "note", text: canStore ? U.saved : U.saveFail }))
     ], focus);
-    function next() { var now = stepsFor(o), i = now.indexOf(step); leave(i === now.length - 1 ? "result/" + o.id : "edit/" + o.id + "/" + now[i + 1].id); }
+    function next() { var now = goalSteps(plan, goal), i = now.map(function (s) { return s.id; }).indexOf(step.id); leave(i === now.length - 1 ? "result/" + plan.id : editLink(plan, now[i + 1].id, goal)); }
     refresh(); review();
   }
 
@@ -231,11 +244,12 @@
   }
 
   function result(o, focus) {
-    var steps = stepsFor(o), empties = E.emptyParts(o), objective = E.objective(o, R);
+    var before = o.more.length; o.more = o.more.filter(function (g) { return !E.blankGoal(g); }); if (o.more.length < before) { save(); } /* added, but nothing written */
+    var steps = stepsFor(o), empties = E.emptyParts(o), objective = E.objective(o, R), all = E.goals(o), several = all.length > 1;
     var found = E.check(o, R).filter(function (f) { return !empties.some(function (e) { return e.fields.indexOf(f.field) > -1; }); });
     var fixes = found.filter(function (f) { return f.level === "fix"; }), looks = found.filter(function (f) { return f.level !== "fix"; });
-    function to(f) { var s = steps.filter(function (x) { return x.fields.some(function (y) { return y.id === f; }); })[0]; return "#edit/" + o.id + "/" + (s ? s.id : "who"); }
-    function entry(f) { return el("li", {}, f.message + " ", el("a", { href: to(f.field) }, U.change, el("span", { "class": "hidden", text: ": " + f.message })), f.id === "noNewCase" ? " " + U.tryAppears : null); }
+    function to(f, i) { var s = steps.filter(function (x) { return x.fields.some(function (y) { return y.id === f; }); })[0]; return "#" + editLink(o, s ? s.id : "who", i); }
+    function entry(f) { return el("li", {}, several && f.level !== "fix" ? fill(U.goalN, { n: f.goal + 1 }) + ": " : null, f.message + " ", el("a", { href: to(f.field, f.goal) }, U.change, el("span", { "class": "hidden", text: ": " + f.message })), f.id === "noNewCase" ? " " + U.tryAppears : null); }
     function fold(title, body, cls) { return el("details", { "class": "fold " + (cls || "") }, el("summary", { text: title }), body); }
     function rows(list) { return el("dl", {}, list.map(function (r) { return el("div", {}, el("dt", { text: r[0] }), el("dd", { text: r[1] })); })); }
     function item(x) {
@@ -243,9 +257,28 @@
       if (x.type === "fold") { return fold(x.title, [x.rows.length ? rows(x.rows) : null, x.text ? el("p", { text: x.text }) : null]); }
       return x.type === "rows" ? [x.title ? el("h3", { text: x.title }) : null, rows(x.rows)] : el("p", { text: x.text });
     }
-    var todo = empties.map(function (e) { return el("li", {}, U.emptyParts[e.id] + " ", el("a", { href: to(e.fields[0]) }, U.fillIn, el("span", { "class": "hidden", text: ": " + U.emptyParts[e.id] }))); }).concat(fixes.map(entry));
+    var todo = empties.map(function (e) { return el("li", {}, U.emptyParts[e.id] + " ", el("a", { href: to(e.fields[0]) }, U.fillIn, el("span", { "class": "hidden", text: ": " + U.emptyParts[e.id] }))); }).concat(fixes.filter(function (f) { return !several || E.GOAL.indexOf(f.field) < 0; }).map(entry));
+    var ready = !todo.length && !fixes.length && !!objective;
+    function things(n) { return n === 1 ? U.toFix1 : fill(U.toFix, { n: n }); }
+    function goalList() {
+      var who = U.canAll.split("{who}");
+      return [el("p", { "class": "lead" }, who[0], E.clean(o.learners) || el("a", { "class": "gap", href: to("learners"), text: U.gaps.learners }), who[1]), el("ol", { "class": "goals" }, all.map(function (g, i) {
+        var part = {}, mine = fixes.filter(function (f) { return f.goal === i && E.GOAL.indexOf(f.field) > -1; });
+        E.parts(g, R).forEach(function (p) { part[p.id] = p.text; });
+        var rest = [part.help, part.criterion].filter(Boolean).join(", ");
+        return el("li", {}, el("span", { "class": "n", "aria-hidden": "true", text: String(i + 1) }), el("div", {},
+          part.task ? el("button", { type: "button", "class": "jump", text: part.task, on: { click: function () { var h = document.getElementById("goal" + i); h.focus({ preventScroll: true }); h.scrollIntoView(); } } }) : el("a", { "class": "gap jump", href: to("verb", i), text: U.gaps.task }),
+          rest ? el("p", { text: rest.charAt(0).toUpperCase() + rest.slice(1) }) : null, mine.length ? fold(things(mine.length), el("ul", {}, mine.map(entry))) : null));
+      }))];
+    }
+    function forget() { Object.keys(visited).forEach(function (k) { if (k.indexOf(o.id + "-") === 0) { delete visited[k]; } }); save(); }
+    function tools(i, title) {
+      return el("div", { "class": "row goaltools" }, el("a", { "class": "btn", href: "#" + editLink(o, "action", i) }, U.edit, el("span", { "class": "hidden", text: ": " + title })),
+        i ? button(U.moveUp, function () { E.moveUp(o, i); forget(); result(o, true); say(U.moved); }, "btn", title) : null,
+        button(U.removeGoal, function () { if (confirm(U.confirmGoal)) { E.removeGoal(o, i); forget(); result(o, true); say(U.removed); } }, "btn quiet", title));
+    }
     /* Finished: the objective as a poster. Unfinished: its gaps are links to the questions. */
-    var sentence = todo.length || !objective ? el("p", { "class": "say" }, E.parts(o, R).map(function (p) {
+    var sentence = several ? goalList() : todo.length || !objective ? el("p", { "class": "say" }, E.parts(o, R).map(function (p) {
       var gap = { situation: "situation", learners: "learners", task: E.clean(o.verb) ? "what" : "verb", criterion: "criterion" }[p.id];
       return p.text ? [p.before, p.text, p.after] : gap ? [p.before, el("a", { "class": "gap", href: to(gap), text: U.gaps[p.id] }), p.after] : null;
     })) : el("p", { "class": "say", text: objective });
@@ -255,13 +288,16 @@
       [U.save, function () { exportJson([o]); }]].map(function (a) { return button(a[0], function () { more.open = false; more.firstChild.focus(); a[1](); }, "menuitem"); })));
     more.addEventListener("keydown", function (e) { if (e.key === "Escape" && more.open) { more.open = false; more.firstChild.focus(); } });
     show(U.resultTitle, [
-      el("section", { "class": "poster " + (todo.length ? "gaps" : "done") }, el("h1", { text: U.poster }), sentence,
-        todo.length ? el("div", { "class": "todo" }, el("p", {}, el("strong", { text: todo.length === 1 ? U.toFix1 : fill(U.toFix, { n: todo.length }) })), el("ul", {}, todo.slice(0, 4)),
-          todo.length > 4 ? fold(fill(U.showAll, { n: todo.length - 4 }), el("ul", {}, todo.slice(4))) : null) : el("span", { "class": "octo", "aria-hidden": "true", text: "\uD83D\uDC19" })),
+      el("section", { "class": "poster " + (ready ? "done" : "gaps") + (several ? " many" : "") }, el("h1", { text: U.poster }), sentence,
+        todo.length ? el("div", { "class": "todo" }, el("p", {}, el("strong", { text: things(todo.length) })), el("ul", {}, todo.slice(0, 4)),
+          todo.length > 4 ? fold(fill(U.showAll, { n: todo.length - 4 }), el("ul", {}, todo.slice(4))) : null) : null, ready ? el("span", { "class": "octo", "aria-hidden": "true", text: "\uD83D\uDC19" }) : null),
       el("div", { "class": "row tools" }, button(U.copyAll, function () { copy(E.outline(o, R)); }, "btn main"), el("a", { "class": "btn", href: "#edit/" + o.id + "/who", text: U.edit }), more),
+      ready && all.length < E.MAX_GOALS ? el("section", { "class": "another" }, el("div", {}, el("h2", { text: U.another }), el("p", { text: all.length === E.MAX_GOALS - 1 ? U.oneMore : U.upTo })),
+        button(U.addGoal, function () { o.more = o.more.concat(E.normalise({ more: [{ notCount: ["confident", "repeat"] }] }).more); save(); delete visited[o.id + "-" + o.more.length]; location.hash = editLink(o, "action", o.more.length); }, "btn main")) : null,
       looks.length ? fold(looks.length === 1 ? U.look1 : fill(U.look, { n: looks.length }), el("ul", {}, looks.map(entry)), "looks") : null,
       el("ol", { "class": "line" }, E.plan(o, R).map(function (s, i) {
-        return el("li", { "class": "stop " + s.id }, el("span", { "class": "num", "aria-hidden": "true", text: String(i + 1) }), el("h2", { text: s.title }), s.id === "managers" ? el("div", { "class": "boss" }, s.items.map(item)) : s.items.map(item));
+        return el("li", { "class": "stop " + s.id }, el("span", { "class": "num", "aria-hidden": "true", text: String(i + 1) }), el("h2", s.id === "goal" ? { id: "goal" + s.goal, tabindex: "-1", text: s.title } : { text: s.title }),
+          s.id === "goal" ? [el("p", { "class": "kick", text: fill(U.goalN, { n: s.goal + 1 }) }), s.parts.map(function (x) { return [el("h3", { text: x.title }), x.items.map(item)]; }), tools(s.goal, s.title)] : s.id === "managers" ? el("div", { "class": "boss" }, s.items.map(item)) : s.items.map(item));
       }))
     ], focus);
   }
@@ -269,7 +305,8 @@
   function route(focus) {
     var p = location.hash.slice(1).split("/"), o = find(p[1]);
     if (p[0] === "main") { return; }
-    if (p[0] === "edit" && o) { edit(o, p[2], focus); } else if (p[0] === "result" && o) { result(o, focus); } else { home(focus); }
+    var goal = /^[1-9]$/.test(p[3]) ? +p[3] : 0;
+    if (p[0] === "edit" && o && goal <= o.more.length) { edit(o, p[2], focus, goal); } else if (p[0] === "edit" && o) { result(o, focus); } else if (p[0] === "result" && o) { result(o, focus); } else { home(focus); }
   }
   document.querySelector(".skip").addEventListener("click", function (e) { e.preventDefault(); main.focus(); });
   window.addEventListener("hashchange", function () { statusBox.textContent = ""; route(true); });

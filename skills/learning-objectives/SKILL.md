@@ -49,6 +49,8 @@ One JSON object per objective. Leave out what you do not know.
 }
 ```
 
+A plan can hold up to three objectives for the same audience. Put the second and third in `"more": [{...}, {...}]`, with only the fields from `kind` to `twoCases` above except `delay`, plus `firstStep`, `earlyCheck` and `feedback`. Everything else is shared. Finish the first objective before you ask about another.
+
 Allowed values for `prior`, `kind`, `testKind`, `delay`, `notCount`, `mConfidence` (`confidence`) and `mBasis` (`bases`) are the ids in `assets/rules.js`. That file also holds the verb suggestions and the words to avoid. Any other verb is fine if someone could watch it being done.
 
 ## Check
