@@ -3,12 +3,12 @@ var LO_STRINGS = {
   steps: [
     { id: "modes", short: "Options", title: "Do you want extra planning help?", lead: "Each one adds a few questions, and you can skip both. You can switch them on or off at any time.",
       fields: [
-        { id: "adhd", type: "flag", label: "ADHD-aware planning", hint: "Adds questions that make steps, time and feedback easier to see and act on. They draw on ADHD research and what adults with ADHD report. No guarantee, and no substitute for asking your learners." },
-        { id: "management", type: "flag", label: "Management is in the audience", hint: "Adds a second, linked objective for the people who decide: what is at stake, what it costs, and what you need from them." }
+        { id: "adhd", type: "flag", label: "ADHD-aware planning", hint: "Adds questions that make steps, time and feedback easier to see and act on. They draw on ADHD research and what adults with ADHD report. No guarantee, and no substitute for asking your audience." },
+        { id: "management", type: "flag", label: "Managers will be there too", hint: "Adds a second, linked objective for the people who decide: what is at stake, what it costs, and what you need from them." }
       ] },
-    { id: "who", short: "Learners", title: "Who are your learners?", lead: "Describe one group. What they already know decides how much support they need.",
+    { id: "who", short: "Audience", title: "Who is your audience?", lead: "Describe one group. What they already know decides how much support they need. If managers will be there too, leave them out here. They have their own option.",
       fields: [
-        { id: "learners", type: "text", label: "Your learners", hint: "Example: staff who cycle to work" },
+        { id: "learners", type: "text", label: "Your audience", hint: "Example: staff who cycle to work" },
         { id: "prior", type: "radio", options: "priors", label: "How much do they already know about the topic?" }
       ] },
     { id: "action", short: "Action", title: "What will they be able to do afterwards?", lead: "Choose one action that you could watch, hear or read. You cannot watch someone “understand” a topic, but you can hear them explain it.",
@@ -81,14 +81,14 @@ var LO_STRINGS = {
   ui: {
     app: "Learning Objectives Builder",
     homeTitle: ["Learning", "objectives", "builder"],
-    homeLead: "Tell us who your learners are and what you would like them to be able to do. The tool walks you through it step by step and helps you find a clear learning objective, along with a way to test it. That gives the lesson, talk or training you build from it a better chance to succeed.",
+    homeLead: "Tell us who your audience is and what you would like them to be able to do. The tool walks you through it step by step and helps you find a clear learning objective, along with a way to test it. That gives the lesson, talk or training you build from it a better chance to succeed.",
     start: "Start a new objective", example: "Show me an example", open: "Open a saved file", yours: "Your objectives", unfinished: "Unfinished objective",
     edit: "Edit", duplicate: "Duplicate", remove: "Delete", result: "See result", removeAll: "Delete everything", saveAll: "Save all to a file",
     confirmRemove: "Delete this objective? This cannot be undone.", confirmAll: "Delete every objective stored in this browser? This cannot be undone.",
     noAi: "No AI inside", noAiText: "The suggestions and checks follow fixed rules.",
     privacy: "What you write stays in this browser. Nothing is sent anywhere. On a shared computer, save a file and then delete everything here.",
     step: "Step {n} of {total}", back: "Back", next: "Next", finish: "See result", steps: "Steps", progress: "{done} of {total} questions answered", progressNote: "Optional ones are not counted.", done: "done", optional: "optional",
-    soFar: "Your objective so far", blanks: { situation: "situation", learners: "learners", task: "action", help: "", criterion: "standard" },
+    soFar: "Your objective so far", blanks: { situation: "situation", learners: "audience", task: "action", help: "", criterion: "standard" },
     suggestions: "Suggestions", more: "Show all {n}", noMatch: "Not in our list. That is fine, as long as you could watch them do it.",
     fix: "Fix", consider: "Consider", notes: "Notes on this step", nothing: "No open points. The checks look at wording and gaps; whether the goal is worth teaching is your call.",
     resultTitle: "Your objective", open1: "Open points", change: "Change this", objective: "Learning objective", question: "As a question for learners",

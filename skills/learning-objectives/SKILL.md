@@ -14,11 +14,11 @@ Settle the objective and its test before anyone writes slides, scripts or exerci
 - **They want to work here:** ask the questions in this file, a few at a time. Skip what they have already answered.
 - **They already have objectives:** put each into the format below and check it.
 
-Do not invent the learners, standard, figures or dates. Ask, or leave the field empty and say so. If you suggest wording, mark it as a suggestion.
+Do not invent the audience, standard, figures or dates. Ask, or leave the field empty and say so. If you suggest wording, mark it as a suggestion.
 
 ## Questions
 
-1. Who is learning, and are they new, mixed or experienced?
+1. Who is the audience, and are they new, mixed or experienced? If managers will be there too, keep them for the management part.
 2. What one thing will they be able to do that someone could watch, read or inspect?
 3. In what situation, and with what help?
 4. What is good enough, and why? Do not default to 80%.

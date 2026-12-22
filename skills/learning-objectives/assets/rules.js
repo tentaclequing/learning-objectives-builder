@@ -109,7 +109,7 @@ var LO_RULES = {
 
   /* id: [level, field, text]. level "fix" = the objective or test does not work yet. "consider" = your call. */
   checks: {
-    noLearners: ["fix", "learners", "Say who is learning."],
+    noLearners: ["fix", "learners", "Say who your audience is."],
     noVerb: ["fix", "verb", "Add the one thing they will be able to do."],
     noWhat: ["fix", "what", "Say what they will do it to, or with."],
     noKind: ["consider", "kind", "Pick the kind of doing, so the test can be compared with it."],
