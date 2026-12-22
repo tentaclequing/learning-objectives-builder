@@ -189,36 +189,61 @@ var LO_ENGINE = (function () {
     return out;
   }
 
-  function markdown(o, R) {
-    var L = [], t = test(o, R), m = management(o, R), prior = own(R.priors, o.prior);
-    function row(label, v) { if (clean(v)) { L.push("- **" + label + ":** " + clean(v)); } }
-    L.push("# Learning objective", "", objective(o, R) || "(unfinished)", "");
-    row("Why this standard", o.why); row("Limitations: not covered here", o.leftOut);
-    if (prior) { row("Learners' experience", prior.label); L.push("- **Planning note:** " + prior.advice); }
-    if (question(o, R)) { L.push("", "## As a question for learners", "", question(o, R), "", R.text.tryFirst); }
-    if (t) {
-      L.push("", "## Test for learners", "", "1. How sure are you that you can do this, from 0 to 10? Write it down.",
-        "2. Try it: " + t.learner, "3. Compare what you did with the standard" + (t.criterion ? ": " + t.criterion : "") + ".");
-      if (t.failure) { L.push("4. You need more practice if: " + t.failure + "."); }
-      L.push("", "## Test for teachers", "", "**If they have learned it:** " + t.teacher, "");
-      row("They need more practice if", t.failure); row("How they show it", t.how); row("Scoring", t.scoring);
-      row("Does not count", t.notCount.join("; ")); if (t.twoCases) { L.push("- " + R.text.twoCases); }
-      L.push("- " + R.text.oneResult);
+  /* The plan in the order of a talk or lesson. A stop without content is left out.
+     Items: "do" = the audience does something, "rows" = notes for whoever leads it, "fold" = details, "text" = a remark. */
+  function plan(o, R) {
+    var P = R.plan, stops = [], doing = task(o), h = help(o.help, R), full = doing + (h ? ", " + h : "");
+    var s = situation(o.situation), fresh = situation(o.newCase), t = test(o, R), m = management(o, R);
+    var prior = own(R.priors, o.prior), d = own(R.delays, o.delay), later = !!(doing && d && o.delay !== "now");
+    function rows(list) {
+      list = list.filter(function (r) { return clean(r[1]); }).map(function (r) { return [r[0], capital(clean(r[1])) + (/\.\s*$/.test(r[1]) ? "." : "")]; });
+      return list.length ? { type: "rows", rows: list } : null;
     }
-    if (o.adhd) {
-      L.push("", "## ADHD-aware plan", "");
-      if (!["firstStep", "earlyCheck", "feedback", "visible", "wayBack", "extras"].some(function (k) { return clean(o[k]); })) { L.push("(not filled in yet)"); }
-      row("First small step", o.firstStep); row("First check that they are on track", o.earlyCheck); row("Feedback", o.feedback);
-      row("Visible the whole time", o.visible); row("How to rejoin", o.wayBack); row("Distractions left out", o.extras);
-    }
-    if (o.management && !m) { L.push("", "## For management", "", "(not filled in yet)"); }
-    if (m) {
-      L.push("", "## For management", "", m.objective, "");
-      managementRows(o, R).forEach(function (r) { row(r[0], r[1]); });
-      L.push("", "**Test:** " + m.test, "", m.pass);
-    }
+    function act(tag, main, more) { return { type: "do", tag: tag, main: main, more: (more || []).filter(Boolean) }; }
+    function put(key, text) { return clean(text) ? fill(P[key], { text: clean(text) }) : ""; }
+    function stop(id, items) { items = items.filter(Boolean); if (items.length) { stops.push({ id: id, title: P[id], items: items }); } }
+    var scoring = t ? { type: "fold", title: P.scoring, rows: (rows([[P.how, t.how], [P.score, t.scoring], [P.notCount, t.notCount.join("; ")], [P.why, o.why]]) || { rows: [] }).rows, text: later ? "" : R.text.oneResult } : null;
+    var tries = !!(doing && fresh), early = clean(o.earlyCheck);
+
+    stop("open", [doing ? act(P.ask, question(o, R), [P.sure]) : null, rows([[P.leftOut, o.leftOut]])]);
+    stop("practise", [
+      doing ? act(P.together, s ? fill(P.given, { situation: s, task: full }) : capital(full) + ".", [o.adhd ? put("firstStep", o.firstStep) : ""]) : null,
+      rows([[P.support, prior ? prior.advice : ""]]),
+      o.adhd && early ? act(P.earlyCheck, capital(early) + ".", [clean(o.feedback) ? P.feedback + ": " + clean(o.feedback) + "." : ""]) : null,
+      o.adhd ? rows([[P.feedback, early ? "" : o.feedback], [P.visible, o.visible], [P.wayBack, o.wayBack], [P.extras, o.extras]]) : null]);
+    stop("tryIt", tries ? [
+      act(P.alone, fill(P.now, { situation: fresh, task: full }), [put("compare", o.criterion), o.twoCases ? R.text.twoCases : "", later ? "" : put("more", o.failure)]), scoring] : []);
+    stop("managers", m ? [act(P.askManagers, m.objective, [m.test]), { type: "fold", title: P.know, rows: (rows(managementRows(o, R)) || { rows: [] }).rows, text: m.pass }] : []);
+    stop("later", later ? [act(P.again + " " + d.label.charAt(0).toLowerCase() + d.label.slice(1), P.still, [P.another, put("more", o.failure)]), tries ? null : scoring, { type: "text", text: R.text.oneResult }] : []);
+    return stops;
+  }
+
+  /* Parts that are switched on, but have no answers at all. */
+  function emptyParts(o) {
+    function none(list) { return !list.some(function (f) { return clean(o[f]); }); }
+    return [["adhd", ["firstStep", "earlyCheck", "feedback", "visible", "wayBack", "extras"]],
+      ["management", TEXT_FIELDS.filter(function (f) { return /^m[A-Z]/.test(f); })]]
+      .filter(function (p) { return o[p[0]] && none(p[1]); }).map(function (p) { return { id: p[0], fields: p[1] }; });
+  }
+
+  /* The plan as text: Markdown for a file, or a plain outline for slides and notes. */
+  function write(o, R, md) {
+    var P = R.plan, L = [md ? "# " + P.title : P.title, "", objective(o, R) || P.unfinished];
+    function strong(s) { return md ? "**" + s + "**" : s; }
+    function line(s) { L.push("- " + s); }
+    function row(r) { line(strong(r[0] + ":") + " " + r[1]); }
+    plan(o, R).forEach(function (s, i) {
+      L.push("", (md ? "## " : "") + (i + 1) + ". " + s.title, ""); if (!md) { L.pop(); }
+      s.items.forEach(function (x) {
+        if (x.type === "do") { line(strong(x.tag + ":") + " " + x.main); x.more.forEach(line); }
+        else { (x.rows || []).forEach(row); if (x.text) { line(x.text); } }
+      });
+    });
+    emptyParts(o).forEach(function (e) { L.push("", strong(R.plan[e.id] + ":") + " " + P.empty); });
     return L.join("\n") + "\n";
   }
+  function markdown(o, R) { return write(o, R, true); }
+  function outline(o, R) { return write(o, R, false); }
   function managementRows(o, R) {
     var sure = own(R.confidence, o.mConfidence), basis = own(R.bases, o.mBasis);
     return [["Goal at stake", o.mGoal], ["If nobody acts", o.mInaction],
@@ -229,6 +254,6 @@ var LO_ENGINE = (function () {
   }
 
   return { normalise: normalise, clean: clean, parts: parts, objective: objective, question: question, test: test,
-    management: management, managementRows: managementRows, check: check, suggest: suggest, markdown: markdown, date: date };
+    management: management, managementRows: managementRows, check: check, suggest: suggest, plan: plan, emptyParts: emptyParts, markdown: markdown, outline: outline, date: date };
 })();
 if (typeof module === "object" && module.exports) { module.exports = LO_ENGINE; }

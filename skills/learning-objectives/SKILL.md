@@ -65,4 +65,4 @@ Files saved from the visual tool hold `{"objectives": [...]}` and work as they a
 
 ## Report
 
-Give the objective, the learner test, the teacher test and any open points. Fix wording together with the author. Say plainly that the checks look at wording and gaps, and cannot judge whether the goal is worth teaching or a figure is true.
+Give the objective, the plan (open, practise, try it, afterwards) and any open points. Fix wording together with the author. Say plainly that the checks look at wording and gaps, and cannot judge whether the goal is worth teaching or a figure is true.

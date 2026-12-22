@@ -159,12 +159,24 @@ var LO_RULES = {
   text: {
     given: "Given", can: "can", enough: "well enough that", withHelp: "with", withoutHelp: "without help", they: "they", you: "you",
     question: "Could you {task}?", questionGiven: "Given {situation}, could you {task}?",
-    tryFirst: "Have a go before the session. You are not meant to know yet; the answers come later.",
-    managementObjective: "By {date}, {role} can decide whether to {action}, and explain in their own words what is at stake, how likely it is, what acting costs and who follows up.",
+    managementObjective: "By {date}, {role} can decide whether to {action}.",
     managementTest: "No slides. Ask: “In your own words, what is at stake, what are you deciding, what does it cost, who owns it, and how will we know it worked?”",
-    managementPass: "One point for each of the five. A well-reasoned “no” passes. Agreeing without being able to explain it does not.",
-    oneResult: "One miss means “not shown here”. It does not mean “never learned”.",
+    managementPass: "Give one point for each of the five answers. Saying no is fine, as long as they can explain why.",
+    oneResult: "If it goes wrong once, that can just be a bad day. Let them try again.",
     twoCases: "Use two different examples, because one success can be luck."
+  },
+
+  /* The plan: the order of a talk or lesson. */
+  plan: {
+    open: "Open", practise: "Practise", tryIt: "Try it", managers: "Managers decide", later: "Afterwards",
+    ask: "Ask them", sure: "How sure are you, from 0 to 10? Write it down.", leftOut: "Say what you will not cover",
+    together: "Do it together", given: "Given {situation}: {task}.", support: "How much support",
+    firstStep: "Start small: {text}.", earlyCheck: "Check early", feedback: "Feedback", visible: "Visible the whole time", wayBack: "How to rejoin", extras: "Distractions left out",
+    alone: "They try it alone", now: "Now, given {situation}: {task}.", compare: "Compare what you did with the standard: {text}.",
+    scoring: "How to score it", how: "How they show it", score: "Scoring", notCount: "Does not count", why: "Why this standard",
+    again: "Check again", still: "Can they still do it?", another: "Use another example they have not practised with.", more: "They need more practice if {text}.",
+    askManagers: "Ask managers", know: "What they need to know",
+    title: "Learning objective", unfinished: "(unfinished)", empty: "(not filled in yet)", adhd: "ADHD-aware planning", management: "For managers"
   }
 };
 if (typeof module === "object" && module.exports) { module.exports = LO_RULES; }

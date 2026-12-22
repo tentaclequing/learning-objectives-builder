@@ -54,6 +54,25 @@ test("switched on but empty parts say so", () => {
   assert.equal(text.match(/\(not filled in yet\)/g).length, 2);
   assert.ok(!E.markdown(E.normalise({ ...good, ...mgmt, adhd: true, firstStep: "x" }), R).includes("not filled in"));
 });
+test("the plan follows the order of a talk and leaves out empty stops", () => {
+  const stops = (x) => E.plan(E.normalise(x), R).map((s) => s.id);
+  assert.deepEqual(stops(good), ["open", "practise", "tryIt", "later"]);
+  assert.deepEqual(stops({ ...good, ...mgmt }), ["open", "practise", "tryIt", "managers", "later"]);
+  assert.deepEqual(stops({ ...good, newCase: "" }), ["open", "practise", "later"]);
+  assert.deepEqual(stops({ ...good, delay: "now" }), ["open", "practise", "tryIt"]);
+  assert.deepEqual(stops({}), []);
+});
+test("nothing people wrote gets lost in the plan", () => {
+  const extra = { adhd: true, firstStep: "chalk mark", earlyCheck: "after patching", feedback: "bubbles", visible: "the goal", wayBack: "photos", extras: "history", why: "stranded" };
+  for (const x of [{}, { newCase: "" }, { delay: "now" }, { delay: "" }, { earlyCheck: "" }]) {
+    const o = E.normalise({ ...good, ...mgmt, ...extra, ...x });
+    for (const text of [E.markdown(o, R), E.outline(o, R)]) {
+      for (const f of ["learners", "verb", "what", "situation", "help", "criterion", "why", "newCase", "failure", "leftOut", "firstStep", "earlyCheck", "feedback", "visible", "wayBack", "extras", "mRole", "mAction", "mGoal", "mInaction", "mLikelihood", "mCost", "mSource", "mOwner", "mMeasure"])
+        assert.ok(text.toLowerCase().includes(o[f].toLowerCase()), f + " " + JSON.stringify(x));
+      assert.ok(!/\{\w+\}|undefined/.test(text));
+    }
+  }
+});
 test("suggestions", () => {
   assert.ok(E.suggest("analyz", "", R).includes("analyse"));
   assert.equal(E.suggest("", "judge", R)[0], "evaluate");
@@ -74,6 +93,6 @@ test("rules are consistent", () => {
 });
 test("command line check", () => {
   const run = (x) => spawnSync(process.execPath, [base + "/scripts/check.js", "-"], { input: JSON.stringify(x), encoding: "utf8" });
-  assert.equal(run(good).status, 0); assert.match(run(good).stdout, /Test for teachers/);
+  assert.equal(run(good).status, 0); assert.match(run(good).stdout, /## 3\. Try it/);
   assert.equal(run({ ...good, verb: "know" }).status, 1);
 });

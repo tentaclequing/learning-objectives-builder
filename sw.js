@@ -2,7 +2,7 @@
    It stores the files below and nothing the user writes.
    After changing any of them, run: node scripts/stamp.js */
 "use strict";
-const VERSION = "bafff0d0db19";
+const VERSION = "54b6a535e9a0";
 const FILES = [
   "index.html", "evidence.html", "style.css", "theme.js", "app.js", "pwa.js", "strings.en.js",
   "skills/learning-objectives/assets/rules.js", "skills/learning-objectives/assets/engine.js",

@@ -3,7 +3,6 @@
   "use strict";
   var R = LO_RULES, E = LO_ENGINE, S = LO_STRINGS, U = S.ui;
   var KEY = "learning-objectives-builder.v1", MAX_FILE = 2000000;
-  var ADHD = ["firstStep", "earlyCheck", "feedback", "visible", "wayBack", "extras"];
   var main = document.getElementById("main"), modeBar = main.querySelector(".mode"), statusBox = document.getElementById("status");
   var store = { objectives: [] }, canStore = true, dirty = false, visited = {}, statusTimer;
 
@@ -232,34 +231,38 @@
   }
 
   function result(o, focus) {
-    var t = E.test(o, R), m = E.management(o, R), L = U.labels, prior = R.priors[o.prior], steps = stepsFor(o), found = E.check(o, R);
-    function rows(list) { return el("dl", {}, list.filter(function (r) { return E.clean(r[1]); }).map(function (r) { return el("div", {}, el("dt", { text: r[0] }), el("dd", { text: E.clean(r[1]) })); })); }
-    function card(title, cls, body) {
-      var c = el("section", { "class": "card " + cls }, el("div", { "class": "cardhead" }, el("h2", { text: title }), button(U.copy, function () { copy(plain(c)); }, "btn quiet", title)), body); return c;
+    var steps = stepsFor(o), empties = E.emptyParts(o), objective = E.objective(o, R);
+    var found = E.check(o, R).filter(function (f) { return !empties.some(function (e) { return e.fields.indexOf(f.field) > -1; }); });
+    var fixes = found.filter(function (f) { return f.level === "fix"; }), looks = found.filter(function (f) { return f.level !== "fix"; });
+    function to(f) { var s = steps.filter(function (x) { return x.fields.some(function (y) { return y.id === f; }); })[0]; return "#edit/" + o.id + "/" + (s ? s.id : "who"); }
+    function entry(f) { return el("li", {}, f.message + " ", el("a", { href: to(f.field) }, U.change, el("span", { "class": "hidden", text: ": " + f.message })), f.id === "noNewCase" ? " " + U.tryAppears : null); }
+    function fold(title, body, cls) { return el("details", { "class": "fold " + (cls || "") }, el("summary", { text: title }), body); }
+    function rows(list) { return el("dl", {}, list.map(function (r) { return el("div", {}, el("dt", { text: r[0] }), el("dd", { text: r[1] })); })); }
+    function item(x) {
+      if (x.type === "do") { return el("div", { "class": "act" }, el("p", { "class": "do", text: x.tag }), el("p", { "class": "big", text: x.main }), x.more.map(function (m) { return el("p", { text: m }); })); }
+      if (x.type === "fold") { return fold(x.title, [x.rows.length ? rows(x.rows) : null, x.text ? el("p", { text: x.text }) : null]); }
+      return x.type === "rows" ? rows(x.rows) : el("p", { text: x.text });
     }
-    function plain(c) {
-      return Array.prototype.map.call(c.querySelectorAll("p, li, dl > div"), function (n) { return n.tagName === "DIV" ? n.children[0].textContent + ": " + n.children[1].textContent : n.textContent; }).join("\n");
-    }
-    /* A part that is switched on but not filled in says so, instead of showing an empty box. */
-    function empty(title, text, step) {
-      return el("section", { "class": "card open" }, el("h2", { text: title }), el("p", { text: text }), el("a", { "class": "btn", href: "#edit/" + o.id + "/" + step }, U.fillIn, el("span", { "class": "hidden", text: ": " + title })));
-    }
-    function stepOf(f) { return steps.filter(function (s) { return s.fields.some(function (x) { return x.id === f; }); })[0]; }
+    var todo = empties.map(function (e) { return el("li", {}, U.emptyParts[e.id] + " ", el("a", { href: to(e.fields[0]) }, U.fillIn, el("span", { "class": "hidden", text: ": " + U.emptyParts[e.id] }))); }).concat(fixes.map(entry));
+    /* Finished: the objective as a poster. Unfinished: its gaps are links to the questions. */
+    var sentence = todo.length || !objective ? el("p", { "class": "say" }, E.parts(o, R).map(function (p) {
+      var gap = { situation: "situation", learners: "learners", task: E.clean(o.verb) ? "what" : "verb", criterion: "criterion" }[p.id];
+      return p.text ? [p.before, p.text, p.after] : gap ? [p.before, el("a", { "class": "gap", href: to(gap), text: U.gaps[p.id] }), p.after] : null;
+    })) : el("p", { "class": "say", text: objective });
+    var more = el("details", { "class": "menu" }, el("summary", { "class": "btn", text: U.moreActions }), el("div", {}, [
+      [U.print, function () { window.print(); }],
+      [U.download, function () { download("learning-objective.md", E.markdown(o, R), "text/markdown"); }],
+      [U.save, function () { exportJson([o]); }]].map(function (a) { return button(a[0], function () { more.open = false; more.firstChild.focus(); a[1](); }, "menuitem"); })));
+    more.addEventListener("keydown", function (e) { if (e.key === "Escape" && more.open) { more.open = false; more.firstChild.focus(); } });
     show(U.resultTitle, [
-      el("h1", { "class": "small", text: U.resultTitle }),
-      el("div", { "class": "row tools" }, el("a", { "class": "btn", href: "#edit/" + o.id + "/who", text: U.edit }), button(U.copyAll, function () { copy(E.markdown(o, R)); }), button(U.print, function () { window.print(); }),
-        button(U.download, function () { download("learning-objective.md", E.markdown(o, R), "text/markdown"); }), button(U.save, function () { exportJson([o]); })),
-      card(U.objective, "lime", [el("p", { "class": "sentence", text: E.objective(o, R) || U.unfinished }), rows([[L.why, o.why], [L.leftOut, o.leftOut]])]),
-      el("section", { "class": "card open" }, el("h2", { text: U.open1 }), found.length ? el("ul", { "class": "findings" }, found.map(function (f) {
-        var s = stepOf(f.field); return finding(f, s ? el("a", { href: "#edit/" + o.id + "/" + s.id }, U.change, el("span", { "class": "hidden", text: ": " + s.short })) : null);
-      })) : el("p", { text: U.nothing })),
-      el("div", { "class": "grid" },
-        t ? card(U.question, "", [el("p", { "class": "big", text: E.question(o, R) }), el("p", { text: R.text.tryFirst })]) : null,
-        prior ? card(U.planning, "", el("p", { text: prior.advice })) : null,
-        t ? card(U.learnerTest, "", el("ol", {}, el("li", { text: U.predict }), el("li", { text: U.tryIt + " " + t.learner }), el("li", { text: U.compare + (t.criterion ? ": " + t.criterion : "") + "." }), t.failure ? el("li", { text: U.notYet + ": " + t.failure + "." }) : null)) : null,
-        t ? card(U.teacherTest, "", [rows([[U.ifLearned, t.teacher], [U.notShown, t.failure], [U.how, t.how], [U.scoring, t.scoring], [U.notCount, t.notCount.join("; ")]]), t.twoCases ? el("p", { text: R.text.twoCases }) : null, el("p", { text: R.text.oneResult })]) : null,
-        o.adhd ? (ADHD.some(function (k) { return E.clean(o[k]); }) ? card(U.adhd, "", rows(ADHD.map(function (k) { return [L[k], o[k]]; }))) : empty(U.adhd, U.emptyAdhd, "adhd1")) : null,
-        m ? card(U.management, "dark", [el("p", { "class": "big", text: m.objective }), rows(E.managementRows(o, R)), el("p", { text: m.test }), el("p", { text: m.pass })]) : o.management ? empty(U.management, U.emptyManagement, "m1") : null)
+      el("section", { "class": "poster " + (todo.length ? "gaps" : "done") }, el("h1", { text: U.poster }), sentence,
+        todo.length ? el("div", { "class": "todo" }, el("p", {}, el("strong", { text: todo.length === 1 ? U.toFix1 : fill(U.toFix, { n: todo.length }) })), el("ul", {}, todo.slice(0, 4)),
+          todo.length > 4 ? fold(fill(U.showAll, { n: todo.length - 4 }), el("ul", {}, todo.slice(4))) : null) : el("span", { "class": "octo", "aria-hidden": "true", text: "\uD83D\uDC19" })),
+      el("div", { "class": "row tools" }, button(U.copyAll, function () { copy(E.outline(o, R)); }, "btn main"), el("a", { "class": "btn", href: "#edit/" + o.id + "/who", text: U.edit }), more),
+      looks.length ? fold(looks.length === 1 ? U.look1 : fill(U.look, { n: looks.length }), el("ul", {}, looks.map(entry)), "looks") : null,
+      el("ol", { "class": "line" }, E.plan(o, R).map(function (s, i) {
+        return el("li", { "class": "stop " + s.id }, el("span", { "class": "num", "aria-hidden": "true", text: String(i + 1) }), el("h2", { text: s.title }), s.id === "managers" ? el("div", { "class": "boss" }, s.items.map(item)) : s.items.map(item));
+      }))
     ], focus);
   }
 
@@ -270,6 +273,10 @@
   }
   document.querySelector(".skip").addEventListener("click", function (e) { e.preventDefault(); main.focus(); });
   window.addEventListener("hashchange", function () { statusBox.textContent = ""; route(true); });
+  document.addEventListener("click", function (e) { var m = main.querySelector(".menu[open]"); if (m && !m.contains(e.target)) { m.open = false; } });
+  /* Folded details belong on paper too. */
+  window.addEventListener("beforeprint", function () { main.querySelectorAll(".fold:not([open])").forEach(function (d) { d.open = true; d.dataset.print = ""; }); });
+  window.addEventListener("afterprint", function () { main.querySelectorAll("[data-print]").forEach(function (d) { d.open = false; delete d.dataset.print; }); });
   window.addEventListener("pagehide", function () { if (dirty) { save(); } });
   /* Another tab saved something: take it over, but keep what is being edited here. */
   window.addEventListener("storage", function (e) {

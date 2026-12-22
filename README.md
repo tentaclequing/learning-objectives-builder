@@ -3,7 +3,7 @@
 A tool that walks you through writing a clear learning objective, along with a way to test it. For teachers, trainers and speakers, on any subject.
 
 - Works offline and can be installed. No account, tracking or AI inside.
-- Every objective gets a test, for learners and for teachers.
+- Every objective gets a test, and a plan for your talk or lesson: open, practise, try it, afterwards.
 - Type any verb or pick from the suggestions. Vague ones are flagged.
 - Light and dark mode, and a progress bar.
 - Optional: ADHD-aware planning, and a linked objective for management.

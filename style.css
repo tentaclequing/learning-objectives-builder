@@ -60,24 +60,11 @@ h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .08em; }
 .item { background: var(--surface); border: var(--line); padding: 1rem 1.25rem; }
 .item + .item { margin-top: .75rem; }
 .item .row { margin-top: .75rem; }
-.skip, .hl, .noai, .tag, mark, .card.lime, .choice:has(input:checked), .steps .n, .btn:hover, .btn.main:hover, .btn.quiet:hover, .verb:hover, .verb[aria-pressed=true] { --ink: #111; --grey: #3d4039; color: var(--black); }
+.skip, .hl, .noai, .tag, mark, .poster.done, .gap, .do, .menuitem:hover, .choice:has(input:checked), .steps .n, .btn:hover, .btn.main:hover, .btn.quiet:hover, .verb:hover, .verb[aria-pressed=true] { --ink: #111; --grey: #3d4039; color: var(--black); }
 .choice:has(input:checked) { color-scheme: light; }
 .card { background: var(--surface); border: var(--line); padding: clamp(1.1rem, 3vw, 2rem); overflow-wrap: anywhere; }
 .card > * + * { margin-top: 1.25rem; }
-.card.lime { background: var(--lime); }
-.card.lime dt { color: var(--ink); }
-.card.dark { background: #000; color: #fff; }
-.card.dark dt { color: var(--green); }
-.card.dark .btn { color: #fff; }
-.card.dark .btn:hover { color: var(--black); }
-.card.dark :focus-visible { outline-color: #fff; }
-.card.lime :focus-visible, .choice:has(input:checked) :focus-visible { outline-color: var(--black); }
-.card.open { border-top: 14px solid var(--pink); }
-.cardhead { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.card ol { padding-left: 1.4rem; }
-.card li + li { margin-top: .5rem; }
-.grid { columns: 24rem 2; column-gap: 1.25rem; }
-.grid .card { break-inside: avoid; margin: 0 0 1.25rem; }
+.poster.done :focus-visible, .choice:has(input:checked) :focus-visible { outline-color: var(--black); }
 .kicker { background: var(--ink); color: var(--surface); display: table; padding: .3rem .9rem; font-size: .9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
 .progress { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-bottom: 1rem; font-weight: 700; }
 progress { appearance: none; -webkit-appearance: none; flex: 1 1 14rem; height: 1.4rem; border: var(--line); background: var(--surface); }
@@ -125,6 +112,49 @@ mark.p-learners, mark.p-help { background: #e2e2e2; }
 .blank { color: var(--grey); border-bottom: 2px dashed var(--grey); }
 dt { font-size: .925rem; font-weight: 700; color: var(--grey); }
 dl > div + div { margin-top: .7rem; }
+/* The result page: the objective as a poster, then the plan as a line with stops. */
+.poster { position: relative; border: var(--line); padding: clamp(1.25rem, 5vw, 3.5rem); min-height: min(60vh, 34rem); display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; overflow-wrap: anywhere; }
+.poster h1 { font-size: 1.05rem; letter-spacing: .08em; line-height: 1.4; }
+.poster .say { font-size: clamp(1.6rem, 4.6vw, 3.3rem); line-height: 1.16; font-weight: 700; letter-spacing: -.02em; max-width: 24em; text-wrap: pretty; }
+.poster.done { background: var(--lime); }
+.poster.gaps { background: var(--surface); border-style: dashed; }
+.gap { background: var(--pink); padding: 0 .25em; }
+.octo { position: absolute; right: 1.25rem; bottom: .75rem; font-size: 2.2rem; }
+.todo ul, .looks ul { list-style: none; } .todo a, .looks a { white-space: nowrap; }
+.todo li, .looks li { margin-top: .5rem; max-width: 46rem; }
+.menu { position: relative; }
+.menu summary { list-style: none; } .menu summary::-webkit-details-marker { display: none; }
+.menu > div { position: absolute; z-index: 2; top: calc(100% + .3rem); left: 0; background: var(--surface); border: var(--line); min-width: 13rem; }
+.menuitem { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: .7rem 1rem; cursor: pointer; }
+.menuitem:hover { background: var(--lime); }
+.line { list-style: none; }
+.stop { position: relative; padding: 0 0 3rem 5rem; overflow-wrap: anywhere; }
+.stop::before { content: ""; position: absolute; left: 1.4rem; top: 0; bottom: 0; width: 4px; background: var(--ink); }
+.stop:last-child::before { bottom: auto; height: 2rem; }
+.stop:last-child { padding-bottom: 1rem; }
+.num { position: absolute; left: 0; top: 0; width: 3rem; height: 3rem; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 1.35rem; display: grid; place-items: center; }
+.managers .num { background: var(--green); color: var(--black); }
+.stop h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.01em; line-height: 3rem; }
+.stop > * + * { margin-top: 1rem; }
+.stop > :not(.num, h2) { max-width: 46rem; }
+.act { background: var(--surface); border-left: 10px solid var(--pink); padding: 1rem 1.25rem; }
+.act p + p { margin-top: .4rem; }
+.act .big { font-size: 1.25rem; line-height: 1.4; }
+.do { display: table; background: var(--pink); font-weight: 700; font-size: .9rem; padding: .1rem .6rem; }
+.fold summary { cursor: pointer; font-weight: 700; padding: .5rem 0; text-decoration: underline; text-underline-offset: 3px; }
+.fold > * + * { margin-top: .7rem; }
+.boss { background: #000; color: #fff; border: 3px solid var(--ink); padding: 1.25rem 1.5rem; }
+.boss > * + * { margin-top: .8rem; }
+.boss .act { background: none; padding: 0; border: 0; }
+.boss .do { background: var(--green); }
+.boss dt { color: var(--green); }
+.boss :focus-visible { outline-color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .poster.done { animation: pop .35s ease-out; }
+  .octo { animation: up .6s .2s ease-out backwards; }
+  @keyframes pop { from { transform: scale(.97) rotate(-.6deg); } }
+  @keyframes up { from { transform: translateY(2.5rem); opacity: 0; } }
+}
 .status:not(:empty) { position: absolute; bottom: calc(100% + 1rem); left: 1rem; background: var(--ink); color: var(--surface); border-left: 10px solid var(--pink); padding: .7rem 1.1rem; max-width: calc(100vw - 2rem); }
 /* Always in view. The messages for updates and saving belong to it, so they never cover it. */
 .foot { position: sticky; bottom: 0; z-index: 1; background: var(--paper); border-top: var(--line); display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; padding: .35rem clamp(1rem, 4vw, 3rem); font-size: .95rem; }
@@ -137,11 +167,18 @@ dl > div + div { margin-top: .7rem; }
 .prose p, .prose ul { margin-top: .9rem; }
 .prose ul { padding-left: 1.3rem; }
 .prose li + li { margin-top: .6rem; }
+.mode + .poster { margin-top: .6rem; }
 /* On wide screens the switch shares the line with the heading or progress bar. */
-@media (min-width: 40.01rem) { .mode + * { margin-top: -2.75rem; padding-right: 4.5rem; } }
+@media (min-width: 40.01rem) { .mode + :not(.poster) { margin-top: -2.75rem; padding-right: 4.5rem; } }
 /* Very low windows, such as a phone on its side or strong zoom: leave the room to the content. */
 @media (max-height: 26rem) { .foot { position: static; } html { scroll-padding-bottom: 0; } }
 @media (max-width: 40rem) {
+  .stop { padding-left: 3.4rem; }
+  .stop::before { left: 1.05rem; }
+  .num { width: 2.4rem; height: 2.4rem; font-size: 1.1rem; }
+  .stop h2 { line-height: 2.4rem; }
+  .act { padding: .8rem 1rem; }
+  .octo { font-size: 1.6rem; }
   .mode + * { margin-top: .5rem; }
   .foot { gap: 0 .7rem; font-size: .85rem; }
   .foot .long { display: none; }
@@ -155,8 +192,7 @@ dl > div + div { margin-top: .7rem; }
 @media (forced-colors: active) { .choice:has(input:checked), .verb[aria-pressed=true] { outline: 2px solid Highlight; } }
 @media print {
   body { display: block; min-height: 0; background: #fff; font-size: 11pt; }
-  .top, .mode, .foot, .update, .steps, .btn, .tools, .status, .skip, .open, .finding a { display: none; }
-  .card, .card.dark, .card.lime { background: #fff; color: #000; border: 1px solid #000; break-inside: avoid; }
-  .card.dark dt { color: #000; }
-  .grid { columns: auto; }
+  .top, .mode, .foot, .update, .steps, .btn, .tools, .status, .skip, .todo, .looks, .octo { display: none; }
+  .boss dt { color: #000; } .poster { min-height: 0; padding: 1rem; } .poster .say { font-size: 18pt; } .stop { padding-bottom: 1.2rem; } .stop h2 { break-after: avoid; } .fold summary { list-style: none; text-decoration: none; }
+  .card, .poster.done, .poster.gaps, .act, .boss { background: #fff; color: #000; border: 1px solid #000; break-inside: avoid; }
 }
