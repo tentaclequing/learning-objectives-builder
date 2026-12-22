@@ -4,7 +4,7 @@
   var R = LO_RULES, E = LO_ENGINE, S = LO_STRINGS, U = S.ui;
   var KEY = "learning-objectives-builder.v1", MAX_FILE = 2000000;
   var ADHD = ["firstStep", "earlyCheck", "feedback", "visible", "wayBack", "extras"];
-  var main = document.getElementById("main"), statusBox = document.getElementById("status");
+  var main = document.getElementById("main"), modeBar = main.querySelector(".mode"), statusBox = document.getElementById("status");
   var store = { objectives: [] }, canStore = true, dirty = false, visited = {}, statusTimer;
 
   /* ---------- helpers ---------- */
@@ -89,7 +89,7 @@
 
   /* ---------- pages ---------- */
   function show(title, nodes, focus) {
-    main.textContent = ""; add(main, nodes);
+    main.textContent = ""; add(main, [modeBar].concat(nodes)); /* the light and dark switch stays in place */
     document.title = title === U.app ? U.app : title + " | " + U.app;
     if (focus) { var h = main.querySelector("h1"); h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }

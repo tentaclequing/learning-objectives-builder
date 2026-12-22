@@ -7,10 +7,12 @@
   [data-theme=dark] { color-scheme: dark; --ink: #f3f3f3; --paper: #111; --surface: #1f1f1f; --grey: #b8bcb2; }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--paper); color: var(--ink); font: 500 1.0625rem/1.5 "Space Grotesk", "Helvetica Neue", Arial, sans-serif; }
+html { scroll-padding-bottom: 6rem; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--paper); color: var(--ink); font: 500 1.0625rem/1.5 "Space Grotesk", "Helvetica Neue", Arial, sans-serif; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--pink); }
 h1:focus, main:focus { outline: none; box-shadow: none; }
+[hidden] { display: none !important; }
 .hidden, .offscreen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: 1rem; top: -5rem; background: var(--pink); padding: .75rem 1rem; z-index: 2; }
 .skip:focus { top: .5rem; }
@@ -29,8 +31,9 @@ h1:focus, main:focus { outline: none; box-shadow: none; }
 .theme:hover::after, .theme:focus-visible::after { visibility: visible; }
 .theme.notip::after { visibility: hidden; }
 .brand { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; }
-main { max-width: 68rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; }
+main { flex: 1 0 auto; width: 100%; max-width: 68rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 3rem) 3rem; }
 main > * + * { margin-top: 1.75rem; }
+.mode { display: flex; justify-content: flex-end; }
 h1 { font-size: clamp(2.2rem, 7vw, 4.4rem); line-height: 1.08; text-transform: uppercase; letter-spacing: -.015em; }
 h1.small { font-size: clamp(1.7rem, 4.5vw, 2.6rem); }
 h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .08em; }
@@ -122,17 +125,26 @@ mark.p-learners, mark.p-help { background: #e2e2e2; }
 .blank { color: var(--grey); border-bottom: 2px dashed var(--grey); }
 dt { font-size: .925rem; font-weight: 700; color: var(--grey); }
 dl > div + div { margin-top: .7rem; }
-.status:not(:empty) { position: fixed; bottom: 1rem; left: 1rem; background: var(--ink); color: var(--surface); border-left: 10px solid var(--pink); padding: .7rem 1.1rem; max-width: calc(100vw - 2rem); }
-.foot { border-top: var(--line); display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: center; padding: 1.25rem clamp(1rem, 4vw, 3rem) 2rem; }
+.status:not(:empty) { position: absolute; bottom: calc(100% + 1rem); left: 1rem; background: var(--ink); color: var(--surface); border-left: 10px solid var(--pink); padding: .7rem 1.1rem; max-width: calc(100vw - 2rem); }
+/* Always in view. The messages for updates and saving belong to it, so they never cover it. */
+.foot { position: sticky; bottom: 0; z-index: 1; background: var(--paper); border-top: var(--line); display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; padding: .35rem clamp(1rem, 4vw, 3rem); font-size: .95rem; }
 .foot a { display: inline-block; padding: .35rem 0; }
-.update { background: var(--lime); color: var(--black); font-weight: 700; padding: .8rem clamp(1rem, 4vw, 3rem); }
+.foot .btn { min-height: 2.25rem; padding: .2rem .8rem; margin: .2rem 0; }
+.update { flex: 1 0 100%; background: var(--lime); color: var(--black); font-weight: 700; padding: .5rem .8rem; margin: .3rem 0; }
 .prose { max-width: 46rem; }
 .prose h2 { margin-top: 2.5rem; }
 .prose p, .prose li { overflow-wrap: anywhere; }
 .prose p, .prose ul { margin-top: .9rem; }
 .prose ul { padding-left: 1.3rem; }
 .prose li + li { margin-top: .6rem; }
+/* On wide screens the switch shares the line with the heading or progress bar. */
+@media (min-width: 40.01rem) { .mode + * { margin-top: -2.75rem; padding-right: 4.5rem; } }
+/* Very low windows, such as a phone on its side or strong zoom: leave the room to the content. */
+@media (max-height: 26rem) { .foot { position: static; } html { scroll-padding-bottom: 0; } }
 @media (max-width: 40rem) {
+  .mode + * { margin-top: .5rem; }
+  .foot { gap: 0 1.1rem; }
+  .foot .long { display: none; }
   .top { gap: .5rem 1rem; }
   .top .brand { flex: 1 1 0; }
   .top nav { order: 3; width: 100%; margin: 0; }
@@ -141,8 +153,8 @@ dl > div + div { margin-top: .7rem; }
 }
 @media (forced-colors: active) { .choice:has(input:checked), .verb[aria-pressed=true] { outline: 2px solid Highlight; } }
 @media print {
-  body { background: #fff; font-size: 11pt; }
-  .top, .foot, .update, .steps, .btn, .tools, .status, .skip, .open, .finding a { display: none; }
+  body { display: block; min-height: 0; background: #fff; font-size: 11pt; }
+  .top, .mode, .foot, .update, .steps, .btn, .tools, .status, .skip, .open, .finding a { display: none; }
   .card, .card.dark, .card.lime { background: #fff; color: #000; border: 1px solid #000; break-inside: avoid; }
   .card.dark dt { color: #000; }
   .grid { columns: auto; }
