@@ -143,7 +143,7 @@ dl > div + div { margin-top: .7rem; }
 @media (max-height: 26rem) { .foot { position: static; } html { scroll-padding-bottom: 0; } }
 @media (max-width: 40rem) {
   .mode + * { margin-top: .5rem; }
-  .foot { gap: 0 1.1rem; }
+  .foot { gap: 0 .7rem; font-size: .85rem; }
   .foot .long { display: none; }
   .top { gap: .5rem 1rem; }
   .top .brand { flex: 1 1 0; }
@@ -151,6 +151,7 @@ dl > div + div { margin-top: .7rem; }
   .steps a:not([aria-current]) .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .steps a { padding-right: .35rem; }
 }
+@media (max-width: 24rem) { .foot .made { display: none; } }
 @media (forced-colors: active) { .choice:has(input:checked), .verb[aria-pressed=true] { outline: 2px solid Highlight; } }
 @media print {
   body { display: block; min-height: 0; background: #fff; font-size: 11pt; }
